@@ -20,23 +20,23 @@
 </head>
 <body><div class="lab" id="settings-lab" style="max-width:790px;margin:20px auto"><div class="lab-pane" id="lab-panel-0">
     <p class="lab-desc">Выручка до изменения цен — <b>50 млн руб.</b> Измените отпускную цену и чувствительность спроса к ней. Посмотрите, как изменятся объем продаж и выручка.</p>
-    <div class="lab-control"><label for="lab-price">Повышение отпускной цены</label><output id="lab-price-val" for="lab-price">10%</output><input id="lab-price" type="range" min="0" max="30" step="1" value="10"><div class="lab-scale"><span>0%</span><span>30%</span></div></div>
-    <div class="lab-control"><label for="lab-elasticity">Ценовая эластичность спроса</label><output id="lab-elasticity-val" for="lab-elasticity">−0,8</output><input id="lab-elasticity" type="range" min="-3" max="0" step="0.1" value="-0.8"><div class="lab-scale"><span>−3 (высокая чувствительность)</span><span>0 (нет реакции)</span></div><div style="grid-column:1/-1;font-size:12px;color:#69747c">Коэффициент показывает, как изменение цены повлияет на объем продаж</div></div>
+    <div class="lab-control"><label for="lab-price">На сколько компания повысит цены</label><output id="lab-price-val" for="lab-price">10%</output><input id="lab-price" type="range" min="0" max="30" step="1" value="10"><div class="lab-scale"><span>0%</span><span>30%</span></div></div>
+    <div class="lab-control"><label for="lab-elasticity">На сколько снизится объем продаж при повышении цены на 1%</label><output id="lab-elasticity-val" for="lab-elasticity">0,8%</output><input id="lab-elasticity" type="range" min="0" max="3" step="0.1" value="0.8"><div class="lab-scale"><span>0% (нет реакции)</span><span>3% (высокая чувствительность)</span></div><div style="grid-column:1/-1;font-size:12px;color:#69747c">Этот показатель характеризует ценовую эластичность спроса. Чем он выше, тем чувствительнее покупатели к росту цен.</div></div>
     <div class="lab-visual" aria-live="polite">
       <div class="lab-chart-title">Выручка, млн руб.</div>
       <div class="lab-bar-row"><span>После повышения цены</span><div class="lab-track"><div id="lab-price-bar" class="lab-fill favorable" style="width:77.846153846%"></div></div><b id="lab-price-rev">50,6</b></div>
       <div class="lab-pair"><div><small>Изменение объема продаж</small><strong class="lab-negative" id="lab-volume-change">−8%</strong></div><div><small>Изменение выручки</small><strong class="lab-positive" id="lab-price-change">+1,2%</strong></div></div>
       <div class="lab-result lab-result-single"><p id="lab-price-text">При повышении цены на 10% объем продаж снизится на 8%, а выручка вырастет на 0,6 млн руб.</p></div>
     </div>
-    <p class="lab-takeaway"><b>Что настроить в модели.</b> Коэффициент собственной ценовой эластичности — на листе «Исходные данные», повышение цены — в ответных мерах на листе «Расчет по году». Расчет линейный, при прочих равных. Перекрестная эластичность и изменение рыночного спроса в этом эксперименте не учитываются</p>
+    <p class="lab-takeaway"><b>Что настроить в модели.</b> Коэффициент собственной ценовой эластичности — на листе «Исходные данные» (укажите значение со знаком минус: например, 0,8% соответствует коэффициенту −0,8), повышение цены — в ответных мерах на листе «Расчет по году». Расчет линейный, при прочих равных. Перекрестная эластичность и изменение рыночного спроса в этом эксперименте не учитываются</p>
   </div>
 </div><script>(function(){const $=id=>document.getElementById(id);const fmt=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Math.abs(v));const signed=v=>v<-.00001?'−'+fmt(v):v>.00001?'+'+fmt(v):'0';const money=v=>fmt(v)+' млн руб';const set=(id,v)=>$(id).textContent=v;
 const mark=(id,v)=>{$(id).classList.toggle('lab-negative',v<-.00001);$(id).classList.toggle('lab-positive',v>.00001)};
 function price(){
- const p=+$('lab-price').value,e=+$('lab-elasticity').value;
+ const p=+$('lab-price').value,e=-Number($('lab-elasticity').value);
  const volume=Math.max(0,1+e*p/100),volumePct=(volume-1)*100;
  const expected=50*(1+p/100),rev=expected*volume,diff=rev-50,pct=diff/50*100;
- set('lab-price-val',p+'%');set('lab-elasticity-val',e<0?'−'+fmt(e):'0');
+ set('lab-price-val',p+'%');set('lab-elasticity-val',fmt(e)+'%');
  set('lab-price-rev',fmt(rev));
  $('lab-price-bar').style.width=rev/65*100+'%';
  $('lab-price-bar').className='lab-fill '+(diff<-.00001?'adverse':diff>.00001?'favorable':'neutral');
