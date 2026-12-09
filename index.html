@@ -16,10 +16,12 @@
 @media(prefers-reduced-motion:reduce){.lab *{transition:none!important}}
 @media print{.lab-tabs,.lab-control input,.lab-bottom{display:none}.lab-pane[hidden]{display:block!important}.lab-pane{break-inside:avoid;border-bottom:1px solid #ddd}.lab-control{background:transparent}.lab-visual{break-inside:avoid}}
 
+.price-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}.price-inputs label{display:block;font-size:14px;font-weight:700;color:#35434d;margin-bottom:5px}.price-inputs input{width:100%;font:600 17px var(--font);color:#1c5e87;border:1px solid #ccd5dc;border-radius:4px;padding:9px 10px;background:#fff}.lab-bar-row{grid-template-columns:minmax(90px,1.05fr) minmax(0,1.7fr) minmax(54px,auto)}.lab-bar-row b{overflow-wrap:anywhere}.price-inputs input:focus{outline:2px solid #246d9b;outline-offset:1px}@media(max-width:420px){.price-inputs{gap:8px}.price-inputs label{font-size:12px}.price-inputs input{font-size:15px}}
 </style>
 </head>
 <body><div class="lab" id="settings-lab" style="max-width:790px;margin:20px auto"><div class="lab-pane" id="lab-panel-0">
-    <p class="lab-desc">Выручка до изменения цен — <b>50 млн руб.</b> Измените отпускную цену и чувствительность спроса к ней. Посмотрите, как изменятся объем продаж и выручка.</p>
+    <p class="lab-desc">Укажите исходный объем продаж и цену. Измените отпускную цену и чувствительность спроса к ней. Посмотрите, как изменятся объем продаж и выручка.</p>
+    <div class="price-inputs"><div><label for="lab-quantity">Объем продаж до изменения цены, ед.</label><input id="lab-quantity" type="number" min="0" step="any" value="50000"></div><div><label for="lab-unit-price">Первоначальная цена, руб.</label><input id="lab-unit-price" type="number" min="0" step="any" value="1000"></div></div>
     <div class="lab-control"><label for="lab-price">На сколько компания повысит цены</label><output id="lab-price-val" for="lab-price">10%</output><input id="lab-price" type="range" min="0" max="30" step="1" value="10"><div class="lab-scale"><span>0%</span><span>30%</span></div></div>
     <div class="lab-control"><label for="lab-elasticity">На сколько снизится объем продаж при повышении цены на 1%</label><output id="lab-elasticity-val" for="lab-elasticity">0,8%</output><input id="lab-elasticity" type="range" min="0" max="3" step="0.1" value="0.8"><div class="lab-scale"><span>0% (нет реакции)</span><span>3% (высокая чувствительность)</span></div><div style="grid-column:1/-1;font-size:12px;color:#69747c">Этот показатель характеризует ценовую эластичность спроса. Чем он выше, тем чувствительнее покупатели к росту цен: даже при небольшом повышении цены спрос снижается.</div></div>
     <div class="lab-visual" aria-live="polite">
@@ -30,20 +32,21 @@
     </div>
     <p class="lab-takeaway"><b>Что настроить в модели.</b> Коэффициент собственной ценовой эластичности — на листе «Исходные данные» (укажите значение со знаком минус: например, 0,8% соответствует коэффициенту −0,8), повышение цены — в ответных мерах на листе «Расчет по году». Расчет линейный, при прочих равных. Перекрестная эластичность и изменение рыночного спроса в этом эксперименте не учитываются</p>
   </div>
-</div><script>(function(){const $=id=>document.getElementById(id);const fmt=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Math.abs(v));const signed=v=>v<-.00001?'−'+fmt(v):v>.00001?'+'+fmt(v):'0';const money=v=>fmt(v)+' млн руб';const set=(id,v)=>$(id).textContent=v;
+</div><script>(function(){const $=id=>document.getElementById(id);const fmt=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Math.abs(v));const signed=v=>v<-.00001?'−'+fmt(v):v>.00001?'+'+fmt(v):'0';const money=v=>Math.abs(v)<0.01?fmt(v*1000000)+' руб.':fmt(v)+' млн руб.';const set=(id,v)=>$(id).textContent=v;
 const mark=(id,v)=>{$(id).classList.toggle('lab-negative',v<-.00001);$(id).classList.toggle('lab-positive',v>.00001)};
 function price(){
  const p=+$('lab-price').value,e=-Number($('lab-elasticity').value);
  const volume=Math.max(0,1+e*p/100),volumePct=(volume-1)*100;
- const expected=50*(1+p/100),rev=expected*volume,diff=rev-50,pct=diff/50*100;
+ const q=Math.max(0,Number($('lab-quantity').value)||0),unit=Math.max(0,Number($('lab-unit-price').value)||0);
+ const base=q*unit/1000000,expected=base*(1+p/100),rev=expected*volume,diff=rev-base,pct=base>0?diff/base*100:0;
  set('lab-price-val',p+'%');set('lab-elasticity-val',fmt(e)+'%');
  set('lab-price-rev',fmt(rev));
- $('lab-price-bar').style.width=rev/65*100+'%';
+ $('lab-price-bar').style.width=(base>0?rev/(base*1.3)*100:0)+'%';
  $('lab-price-bar').className='lab-fill '+(diff<-.00001?'adverse':diff>.00001?'favorable':'neutral');
  set('lab-volume-change',signed(volumePct)+'%');mark('lab-volume-change',volumePct);
- set('lab-price-change',signed(pct)+'%');mark('lab-price-change',pct);
+ set('lab-price-change',base>0?signed(pct)+'%':'—');mark('lab-price-change',pct);
  const vtext=Math.abs(volumePct)<.00001?'объем продаж не изменится':'объем продаж снизится на '+fmt(volumePct)+'%';
- const rtext=diff<-.00001?'выручка уменьшится на '+money(diff):diff>.00001?'выручка вырастет на '+money(diff):'выручка не изменится';
- set('lab-price-text',`При повышении цены на ${p}% ${vtext}, а ${rtext}.`);
+ const rtext=diff<-.000000001?'выручка уменьшится на '+money(diff):diff>.000000001?'выручка вырастет на '+money(diff):'выручка не изменится';
+ set('lab-price-text',`При повышении цены на ${p}% ${vtext}, а ${rtext.replace(/\.$/,'')}.`);
 }
-['lab-price','lab-elasticity'].forEach(id=>$(id).addEventListener('input',price));price();})();</script></body></html>
+['lab-price','lab-elasticity','lab-quantity','lab-unit-price'].forEach(id=>$(id).addEventListener('input',price));price();})();</script></body></html>
